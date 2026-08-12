@@ -49,13 +49,20 @@ const handleScroll = () => {
   isScrolled.value = window.scrollY > 10
 }
 
-// Hook into browser lifecycle events safely
+const handleResize = () => {
+  if (window.innerWidth > 768) {
+    isMenuOpen.value = false
+  }
+}
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll)
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleResize)
 })
 
 const toggleMenu = () => {
@@ -104,20 +111,40 @@ const scrollToSection = (id) => {
   right: 0;
   z-index: 100;
   width: 100%;
-  border-bottom: 1px solid transparent; /* No border visible initially */
+  /* border-bottom: 1px solid transparent; 
   background-color: transparent;         
-  backdrop-filter: blur(0px);            /* No blur effect at top */
+  backdrop-filter: blur(0px);           
   -webkit-backdrop-filter: blur(0px);
-  transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease; /* 💡 Explicit transitions, no layout changes */
+  transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;  */
 }
 
-/* 🚀 Scrolled Navbar State (Injected automatically on-scroll) */
-.sticky-nav.scrolled {
+.sticky-nav::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  
+
+  background: rgba(10, 10, 15, 0);
+  border-bottom: 1px solid transparent;
+
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    backdrop-filter 0.3s ease;
+
+  pointer-events: none;
+}
+
+.sticky-nav.scrolled::before {
   background: rgba(10, 10, 15, 0.25);
-  border-color: var(--border-subtle);      /* Fades in the subtle border line */
-  backdrop-filter: blur(40px);              /* Fades in the glass blur */
-  -webkit-backdrop-filter: blur(40px);
-  /* ❌ Removed the padding property entirely to lock its size */
+  border-color: var(--border-subtle);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 /* Maintain container rules - this dictates the persistent size of your navbar */
@@ -218,25 +245,36 @@ const scrollToSection = (id) => {
     left: 0;
     right: 0;
     z-index: 90;
+
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
     padding: 0 1.25rem 1.25rem;
-    /* backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px); */
+
+    background: rgba(10, 10, 15, 0.25);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-4px);
-    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease,
+      transform 0.2s ease;
+
+    border-bottom: 1px solid transparent;
   }
 
   .nav-links.open {
     opacity: 1;
-    background: rgba(10, 10, 15, 0.25);
     visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
+    border-color: var(--border-subtle);
   }
 
   .nav-links a {
