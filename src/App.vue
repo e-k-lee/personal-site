@@ -10,6 +10,7 @@
 
         <button
           class="menu-toggle"
+          :class="{ open: isMenuOpen }"
           @click="toggleMenu"
           :aria-expanded="isMenuOpen"
           aria-label="Toggle navigation"
@@ -181,6 +182,22 @@ const scrollToSection = (id) => {
   height: 2px;
   background: var(--text-primary);
   border-radius: 999px;
+
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.menu-toggle.open span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.open span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .logo {
