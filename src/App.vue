@@ -102,6 +102,7 @@ const scrollToSection = (id) => {
   position: relative;
   width: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 /* Base Navbar State (Pinned to the viewport) */
