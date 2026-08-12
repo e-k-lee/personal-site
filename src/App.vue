@@ -4,7 +4,7 @@
     <div class="glow-orb glow-mid-right"></div>
 
     <!-- 💡 Vue dynamically injects the 'scrolled' class here on scroll -->
-    <header class="sticky-nav" :class="{ 'scrolled': isScrolled }">
+    <header class="sticky-nav" :class="{ 'scrolled': isScrolled || isMenuOpen }">
       <div class="nav-container">
         <div class="logo">eric</div>
 
@@ -105,7 +105,7 @@ const scrollToSection = (id) => {
   z-index: 100;
   width: 100%;
   border-bottom: 1px solid transparent; /* No border visible initially */
-  background-color: transparent;         /* Invisible base background */
+  background-color: transparent;         
   backdrop-filter: blur(0px);            /* No blur effect at top */
   -webkit-backdrop-filter: blur(0px);
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease; /* 💡 Explicit transitions, no layout changes */
@@ -113,6 +113,7 @@ const scrollToSection = (id) => {
 
 /* 🚀 Scrolled Navbar State (Injected automatically on-scroll) */
 .sticky-nav.scrolled {
+  background: rgba(10, 10, 15, 0.25);
   border-color: var(--border-subtle);      /* Fades in the subtle border line */
   backdrop-filter: blur(40px);              /* Fades in the glass blur */
   -webkit-backdrop-filter: blur(40px);
@@ -200,6 +201,8 @@ const scrollToSection = (id) => {
 }
 
 @media (max-width: 768px) {
+  
+
   .nav-container {
     padding: 1rem 1.25rem;
     min-height: 64px;
@@ -211,17 +214,16 @@ const scrollToSection = (id) => {
 
   .nav-links {
     position: fixed;
-    top: 64px;
+    top: 76px;
     left: 0;
     right: 0;
     z-index: 90;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 1rem 1.25rem 1.25rem;
-    background: rgba(11, 15, 25, 0.98);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    padding: 0 1.25rem 1.25rem;
+    /* backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px); */
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -231,6 +233,7 @@ const scrollToSection = (id) => {
 
   .nav-links.open {
     opacity: 1;
+    background: rgba(10, 10, 15, 0.25);
     visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
