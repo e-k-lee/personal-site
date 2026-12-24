@@ -1,16 +1,23 @@
 :root {
-  /* Design Tokens from Reference */
+  /* Design Tokens */
   --bg-main: #0b0f19;       /* Deep obsidian blue background */
   --bg-card: rgba(17, 24, 39, 0.4); /* Frosted card base */
   --border-subtle: rgba(255, 255, 255, 0.05);
   
-  --text-primary: #f8fafc;  /* Crisp off-white */
-  --text-secondary: #94a3b8;/* Slate grey for descriptions */
+  --text-primary: #f5efe6;  /* Warm cream off-white */
+  --text-secondary: #9a8f85;/* Warm muted grey for descriptions */
   
-  /* Brand Accent Gradients */
+  /* Brand Accent Tokens */
   --accent-blue: #38bdf8;
   --accent-indigo: #6366f1;
-  --gradient-brand: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+  --accent-tangerine: #FF9219;
+  --accent-orange: #ff6a00;
+  --accent-amber: #ffbe45;
+  --accent-bg-block: #3b2a22;
+  --accent-teal: #158197;
+  --accent-dos-blue: #1945D4;
+  --accent-phosphor-green: #219653;
+  --gradient-brand: linear-gradient(135deg, var(--accent-amber), var(--accent-orange));
   
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-main);

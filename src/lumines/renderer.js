@@ -21,8 +21,9 @@ function parseColor(str, fallback) {
 function readPalette() {
   const s = getComputedStyle(document.documentElement)
   return {
-    text: parseColor(s.getPropertyValue('--accent-blue'), [56, 189, 248]),
-    bg: parseColor(s.getPropertyValue('--accent-indigo'), [99, 102, 241]),
+    text: parseColor(s.getPropertyValue('--accent-orange'), [255, 106, 0]),
+    amber: parseColor(s.getPropertyValue('--accent-amber'), [255, 190, 69]),
+    bg: parseColor(s.getPropertyValue('--accent-dos-blue'), [36, 57, 168]),
     board: parseColor(s.getPropertyValue('--bg-main'), [11, 15, 25]),
   }
 }
@@ -39,14 +40,20 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath()
 }
 
-function drawBlock(ctx, o, s, base, { glow = 0, glowColor = base } = {}) {
+function drawBlock(ctx, o, s, base, {
+  glow = 0,
+  glowColor = base,
+  topColor = mix(base, WHITE, 0.28),
+  bottomColor = mix(base, BLACK, 0.3),
+  highlight = 'rgba(255,255,255,0.38)',
+} = {}) {
   const inset = Math.max(1, s * 0.06)
   const r = Math.max(1.5, s * 0.18)
   const x = o + inset, y = o + inset, w = s - inset * 2
 
   if (glow) {
     ctx.save()
-    ctx.shadowColor = rgba(glowColor, 0.85)
+    ctx.shadowColor = rgba(glowColor, 0.9)
     ctx.shadowBlur = glow
     roundRectPath(ctx, x, y, w, w, r)
     ctx.fillStyle = rgba(base)
@@ -55,21 +62,21 @@ function drawBlock(ctx, o, s, base, { glow = 0, glowColor = base } = {}) {
   }
 
   const grad = ctx.createLinearGradient(0, y, 0, y + w)
-  grad.addColorStop(0, rgba(mix(base, WHITE, 0.28)))
+  grad.addColorStop(0, rgba(topColor))
   grad.addColorStop(0.55, rgba(base))
-  grad.addColorStop(1, rgba(mix(base, BLACK, 0.3)))
+  grad.addColorStop(1, rgba(bottomColor))
   roundRectPath(ctx, x, y, w, w, r)
   ctx.fillStyle = grad
   ctx.fill()
 
   // glossy top highlight
   roundRectPath(ctx, x + w * 0.14, y + w * 0.1, w * 0.72, Math.max(1, w * 0.12), r * 0.5)
-  ctx.fillStyle = 'rgba(255,255,255,0.38)'
+  ctx.fillStyle = highlight
   ctx.fill()
 
   // thin dark rim for definition
   roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, w - 1, r)
-  ctx.strokeStyle = 'rgba(0,0,0,0.22)'
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)'
   ctx.lineWidth = 1
   ctx.stroke()
 }
@@ -98,13 +105,23 @@ function buildSprites(cell, dpr, pal) {
     draw(x)
     return c
   }
+  const burnt = [158, 43, 0]
+  const orangeOpts = {
+    topColor: pal.amber,
+    bottomColor: burnt,
+    highlight: 'rgba(255,232,175,0.45)',
+  }
   return {
     pad, size,
     bg: make((x) => drawBlock(x, pad, cell, mix(pal.bg, pal.board, 0.25))),
-    text: make((x) => drawBlock(x, pad, cell, pal.text)),
+    text: make((x) => drawBlock(x, pad, cell, pal.text, orangeOpts)),
     marked: make((x) => drawMarkedOverlay(x, pad, cell)),
-    locked: make((x) => drawBlock(x, pad, cell, mix(pal.text, WHITE, 0.12), { glow: cell * 0.5, glowColor: pal.text })),
-    flash: make((x) => drawBlock(x, pad, cell, mix(pal.bg, WHITE, 0.8), { glow: cell * 0.4, glowColor: WHITE })),
+    locked: make((x) => drawBlock(x, pad, cell, pal.text, {
+      ...orangeOpts,
+      glow: cell * 0.65,
+      glowColor: [255, 85, 0],
+    })),
+    flash: make((x) => drawBlock(x, pad, cell, mix(pal.amber, WHITE, 0.65), { glow: cell * 0.4, glowColor: WHITE })),
   }
 }
 
