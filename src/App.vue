@@ -30,7 +30,9 @@
 
     <main class="content-container">
       <section id="home" class="hero-section">
-        <h1>Innovative Software Solutions</h1>
+        <h1 class="sr-only">Eric Lee</h1>
+        <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
+        <p class="tagline" :class="{ visible: taglineVisible }">Innovative Software Solutions</p>
         <!-- Extra placeholder spacing so you can test scrolling down -->
         <div style="height: 150vh;"></div> 
       </section>
@@ -40,6 +42,9 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import LuminesAnimation from './components/LuminesAnimation.vue'
+
+const taglineVisible = ref(false)
 
 // Reactive state tracking whether the user has scrolled down the page
 const isScrolled = ref(false)
@@ -338,5 +343,35 @@ const scrollToSection = (id) => {
 .hero-section {
   min-height: 80vh;
   scroll-margin-top: 96px;
+  padding-top: 2rem;
+}
+
+.tagline {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 1.5rem 0 0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.tagline.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 </style>
