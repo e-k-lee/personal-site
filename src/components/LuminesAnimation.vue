@@ -12,15 +12,6 @@
       <button type="button" class="lumines-btn" @click="replay" aria-label="Replay intro animation">
         <span aria-hidden="true">↻</span> Replay
       </button>
-      <button
-        type="button"
-        class="lumines-btn"
-        @click="toggleSound"
-        :aria-pressed="soundOn"
-        aria-label="Toggle intro sound"
-      >
-        <span aria-hidden="true">{{ soundOn ? '🔊' : '🔇' }}</span> Sound
-      </button>
     </div>
 
     <input
@@ -42,7 +33,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { buildBoard, COLS } from '../lumines/board.js'
 import { buildChoreography } from '../lumines/choreography.js'
 import { createRenderer } from '../lumines/renderer.js'
-import { createAudioContext, scheduleRun } from '../lumines/audio.js'
 import { END, clamp } from '../lumines/timeline.js'
 
 const props = defineProps({
@@ -51,13 +41,10 @@ const props = defineProps({
 const emit = defineEmits(['start', 'done'])
 
 const SESSION_KEY = 'lumines-played'
-const SOUND_KEY = 'lumines-sound'
-const AUDIO_LEAD = 0.05 // seconds of lead so the first audio events aren't late
 
 const wrapRef = ref(null)
 const canvasRef = ref(null)
 const phase = ref('idle') // 'idle' | 'running' | 'done'
-const soundOn = ref(safeGet(localStorage, SOUND_KEY) === '1')
 const debug = new URLSearchParams(location.search).get('lumines') === 'debug'
 const debugT = ref(END)
 
@@ -66,8 +53,6 @@ let renderer = null
 let raf = 0
 let startMs = 0
 let lastFrameMs = 0
-let audioCtx = null
-let stopAudio = null
 let resizeObserver = null
 let currentCell = 0
 
@@ -104,7 +89,6 @@ function newChoreography() {
 function stopLoop() {
   if (raf) cancelAnimationFrame(raf)
   raf = 0
-  if (stopAudio) { stopAudio(); stopAudio = null }
 }
 
 function play() {
@@ -113,13 +97,8 @@ function play() {
   phase.value = 'running'
   emit('start')
 
-  let lead = 0
-  if (soundOn.value && audioCtx && audioCtx.state === 'running') {
-    lead = AUDIO_LEAD
-    stopAudio = scheduleRun(audioCtx, choreo, audioCtx.currentTime + lead)
-  }
-  startMs = performance.now() + lead * 1000
-  lastFrameMs = performance.now()
+  startMs = performance.now()
+  lastFrameMs = startMs
   raf = requestAnimationFrame(frame)
 }
 
@@ -147,25 +126,8 @@ function skip() {
   finish()
 }
 
-async function replay() {
-  if (soundOn.value) await ensureAudio()
+function replay() {
   play()
-}
-
-// ---------- sound ----------
-async function ensureAudio() {
-  if (!audioCtx) audioCtx = createAudioContext()
-  if (audioCtx && audioCtx.state === 'suspended') {
-    try { await audioCtx.resume() } catch { /* ignore */ }
-  }
-  return audioCtx
-}
-
-async function toggleSound() {
-  soundOn.value = !soundOn.value
-  safeSet(localStorage, SOUND_KEY, soundOn.value ? '1' : '0')
-  if (soundOn.value) await ensureAudio()
-  else if (stopAudio) { stopAudio(); stopAudio = null }
 }
 
 // ---------- debug scrubber (?lumines=debug) ----------
@@ -202,7 +164,6 @@ onMounted(() => {
 onUnmounted(() => {
   stopLoop()
   resizeObserver?.disconnect()
-  audioCtx?.close()
 })
 
 defineExpose({ replay, skip })
