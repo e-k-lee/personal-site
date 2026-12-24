@@ -32,7 +32,7 @@
       <section id="home" class="hero-section">
         <h1 class="sr-only">Eric Lee</h1>
         <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
-        <p class="tagline" :class="{ visible: taglineVisible }">Innovative Software Solutions</p>
+        <p class="tagline" :class="{ visible: taglineVisible }">Full-stack Software Engineer</p>
         <!-- Extra placeholder spacing so you can test scrolling down -->
         <div style="height: 150vh;"></div> 
       </section>
