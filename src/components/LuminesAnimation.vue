@@ -10,7 +10,7 @@
 
     <div class="lumines-controls">
       <button type="button" class="lumines-btn" @click="replay" aria-label="Replay intro animation">
-        <span aria-hidden="true">↻</span> Replay
+        <span class="replay-icon" :style="{ transform: `rotate(${spinAngle}deg)` }" aria-hidden="true">↻</span>Replay
       </button>
     </div>
 
@@ -126,7 +126,10 @@ function skip() {
   finish()
 }
 
+const spinAngle = ref(0)
+
 function replay() {
+  spinAngle.value += 360
   play()
 }
 
@@ -197,10 +200,10 @@ defineExpose({ replay, skip })
 .lumines-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   background: transparent;
   color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 9999px;
   padding: 0.35rem 0.9rem;
   font: inherit;
@@ -214,13 +217,27 @@ defineExpose({ replay, skip })
 
 .lumines-btn:hover {
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.15);
-  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.replay-icon {
+  display: inline-block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay-icon {
+    transition: none;
+  }
 }
 
 .lumines-btn:focus-visible {
   outline: 2px solid var(--accent-blue);
   outline-offset: 2px;
+}
+
+.lumines-btn span{
+  font-size: 18px;
+  line-height:1;
 }
 
 .lumines-debug {
