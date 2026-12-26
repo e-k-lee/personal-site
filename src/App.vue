@@ -31,10 +31,38 @@
     <main class="content-container">
       <section id="home" class="hero-section">
         <h1 class="sr-only">Eric Lee</h1>
-        <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
-        <p class="tagline" :class="{ visible: taglineVisible }">Full-stack Software Engineer</p>
-        <!-- Extra placeholder spacing so you can test scrolling down -->
-        <div style="height: 150vh;"></div> 
+        <div class="hero-center">
+          <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
+          <p class="tagline" :class="{ visible: taglineVisible }">Full-stack Software Engineer</p>
+        </div>
+        <a href="#about" class="about-btn" :class="{ visible: taglineVisible }" @click.prevent="scrollToSection('about')">
+          <span class="about-btn-label">About me</span>
+
+          <span class="about-chevrons" aria-hidden="true">
+            <svg
+              v-for="i in 2"
+              :key="i"
+              class="about-chevron"
+              viewBox="0 0 7 4"
+              fill="currentColor"
+              shape-rendering="crispEdges"
+            >
+              <rect x="0" y="0" width="1" height="1" />
+              <rect x="1" y="1" width="1" height="1" />
+              <rect x="2" y="2" width="1" height="1" />
+              <rect x="3" y="3" width="1" height="1" />
+              <rect x="4" y="2" width="1" height="1" />
+              <rect x="5" y="1" width="1" height="1" />
+              <rect x="6" y="0" width="1" height="1" />
+            </svg>
+          </span>
+        </a>
+      </section>
+      <section id="about" class="page-section">
+        <div style="height: 150vh;">
+          <h2>About Me</h2>
+          <p>Learn more about my background and experience.</p>
+        </div> 
       </section>
     </main>
   </div>
@@ -88,15 +116,16 @@ const scrollToSection = (id) => {
   const element = document.getElementById(id)
   if (element) {
     // Align the section with the sticky header height so scrolling feels precise
-    const offset = 96
+    const offset = 0
     const bodyRect = document.body.getBoundingClientRect().top
     const elementRect = element.getBoundingClientRect().top
     const elementPosition = elementRect - bodyRect
     const offsetPosition = elementPosition - offset
 
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     window.scrollTo({
       top: offsetPosition,
-      behavior: 'smooth' // 🔥 Forces a smooth programmatical scroll tracking loop
+      behavior: prefersReduced ? 'auto' : 'smooth'
     })
   }
 }
@@ -337,13 +366,22 @@ const scrollToSection = (id) => {
   z-index: 10;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 6rem 2rem 4rem;
+  padding: 0 2rem 4rem;
 }
 
 .hero-section {
-  min-height: 80vh;
-  scroll-margin-top: 96px;
-  padding-top: 2rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 5.5rem 0 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-center {
+  width: 100%;
+  margin: auto 0;
+  padding-bottom: 6vh;
 }
 
 .tagline {
@@ -352,7 +390,7 @@ const scrollToSection = (id) => {
   font-size: clamp(1rem, 2.5vw, 1.35rem);
   font-weight: 500;
   letter-spacing: -0.01em;
-  margin: 1.5rem 0 0;
+  margin: 3rem 0 0;
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.6s ease, transform 0.6s ease;
@@ -374,4 +412,104 @@ const scrollToSection = (id) => {
   white-space: nowrap;
   border: 0;
 }
+
+.page-section {
+  padding-top: 6rem;
+}
+
+.about-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 24px;
+  margin-bottom: clamp(24px, 6vh, 72px);
+
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: color 250ms ease, opacity 0.6s ease, transform 0.6s ease;
+}
+
+.about-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.about-btn:hover,
+.about-btn:focus-visible {
+  color: var(--accent-tangerine);
+}
+
+.about-btn:focus-visible {
+  outline: 2px solid var(--accent-tangerine);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.about-chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.about-chevron {
+  display: block;
+  width: 28px;  /* 4× the 7-unit viewBox */
+  height: 16px; /* 4× the 4-unit viewBox */
+
+  color: var(--accent-orange);
+  opacity: 0.65;
+
+  filter: drop-shadow(0 0 0px rgba(255, 106, 0, 0));
+}
+
+@keyframes chevron-illuminate {
+  0%, 60%, 100% {
+    opacity: 0.65;
+    color: var(--accent-orange);
+    filter: drop-shadow(0 0 0px rgba(255, 106, 0, 0));
+  }
+
+  30% {
+    opacity: 1;
+    color: var(--accent-amber);
+    filter: drop-shadow(0 0 6px rgba(255, 106, 0, 0.85));
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .about-btn:hover .about-chevron,
+  .about-btn:focus-visible .about-chevron {
+    animation: chevron-illuminate 1.2s ease-in-out infinite;
+  }
+
+  .about-btn:hover .about-chevron:nth-child(2),
+  .about-btn:focus-visible .about-chevron:nth-child(2) {
+    animation-delay: 120ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-btn {
+    transition: none;
+    transform: none;
+  }
+
+  .about-btn:hover .about-chevron,
+  .about-btn:focus-visible .about-chevron {
+    opacity: 1;
+  }
+}
+
 </style>

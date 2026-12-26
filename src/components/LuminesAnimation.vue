@@ -8,9 +8,9 @@
       @click="skip"
     ></canvas>
 
-    <div class="lumines-controls">
+    <div class="lumines-controls" :class="{ visible: phase === 'done' || debug }">
       <button type="button" class="lumines-btn" @click="replay" aria-label="Replay intro animation">
-        <span class="replay-icon" :style="{ transform: `rotate(${spinAngle}deg)` }" aria-hidden="true">↻</span>Replay
+        <span class="replay-icon" aria-hidden="true">↻</span>Replay
       </button>
     </div>
 
@@ -126,10 +126,7 @@ function skip() {
   finish()
 }
 
-const spinAngle = ref(0)
-
 function replay() {
-  spinAngle.value += 360
   play()
 }
 
@@ -192,9 +189,23 @@ defineExpose({ replay, skip })
 }
 
 .lumines-controls {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 0.75rem;
-  margin-top: 1rem;
+  /* Sits inside the 2 empty bottom rows of the board without clipping on mobile */
+  margin-top: clamp(-2.25rem, -3.5vw, -0.5rem);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.lumines-controls.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .lumines-btn {
@@ -205,9 +216,9 @@ defineExpose({ replay, skip })
   color: var(--text-secondary);
   border: none;
   border-radius: 9999px;
-  padding: 0.35rem 0.9rem;
+  padding: 0.45rem 1.1rem;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
@@ -221,12 +232,17 @@ defineExpose({ replay, skip })
 
 .replay-icon {
   display: inline-block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .replay-icon {
-    transition: none;
+@keyframes replay-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lumines-btn:hover .replay-icon,
+  .lumines-btn:focus-visible .replay-icon {
+    animation: replay-spin 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1;
   }
 }
 

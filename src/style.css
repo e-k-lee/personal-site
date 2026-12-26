@@ -24,9 +24,10 @@
   color: var(--text-primary);
 }
 
-html {
-  scroll-behavior: smooth !important;
-  scroll-padding-top: 96px; /* Match the sticky navbar height */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
