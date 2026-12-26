@@ -40,17 +40,18 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath()
 }
 
+const BLOCK_INSET = 0.5
+const BLOCK_RADIUS = 1
+
 function drawBlock(ctx, o, s, base, {
   glow = 0,
   glowColor = base,
-  glowAlpha = 0.9,
+  glowAlpha = 0.7,
   topColor = mix(base, WHITE, 0.28),
   bottomColor = mix(base, BLACK, 0.3),
-  highlight = 'rgba(255,255,255,0.38)',
 } = {}) {
-  const compact = s <= 12
-  const inset = compact ? 0.5 : Math.max(1, s * 0.06)
-  const r = compact ? 1 : Math.max(1.5, s * 0.18)
+  const inset = BLOCK_INSET
+  const r = BLOCK_RADIUS
   const x = o + inset, y = o + inset, w = s - inset * 2
 
   if (glow) {
@@ -64,31 +65,18 @@ function drawBlock(ctx, o, s, base, {
   }
 
   const grad = ctx.createLinearGradient(0, y, 0, y + w)
-  grad.addColorStop(0, rgba(compact ? mix(base, topColor, 0.45) : topColor))
+  grad.addColorStop(0, rgba(mix(base, topColor, 0.45)))
   grad.addColorStop(0.55, rgba(base))
-  grad.addColorStop(1, rgba(compact ? mix(base, bottomColor, 0.5) : bottomColor))
+  grad.addColorStop(1, rgba(mix(base, bottomColor, 0.5)))
   roundRectPath(ctx, x, y, w, w, r)
   ctx.fillStyle = grad
   ctx.fill()
-
-  if (!compact) {
-    // glossy top highlight
-    roundRectPath(ctx, x + w * 0.14, y + w * 0.1, w * 0.72, Math.max(1, w * 0.12), r * 0.5)
-    ctx.fillStyle = highlight
-    ctx.fill()
-
-    // thin dark rim for definition
-    roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, w - 1, r)
-    ctx.strokeStyle = 'rgba(0,0,0,0.28)'
-    ctx.lineWidth = 1
-    ctx.stroke()
-  }
 }
 
 function drawMarkedOverlay(ctx, o, s) {
-  const inset = Math.max(1, s * 0.06)
+  const inset = BLOCK_INSET
   const lw = Math.max(1, s * 0.09)
-  const r = Math.max(1.5, s * 0.18)
+  const r = BLOCK_RADIUS
   const x = o + inset + lw / 2, w = s - inset * 2 - lw
   roundRectPath(ctx, x, x, w, w, r)
   ctx.fillStyle = 'rgba(255,255,255,0.16)'
@@ -113,9 +101,7 @@ function buildSprites(cell, dpr, pal) {
   const orangeOpts = {
     topColor: pal.amber,
     bottomColor: burnt,
-    highlight: 'rgba(255,232,175,0.45)',
   }
-  const compact = cell <= 12
   return {
     pad, size,
     bg: make((x) => drawBlock(x, pad, cell, mix(pal.bg, pal.board, 0.25))),
@@ -123,13 +109,11 @@ function buildSprites(cell, dpr, pal) {
     marked: make((x) => drawMarkedOverlay(x, pad, cell)),
     locked: make((x) => drawBlock(x, pad, cell, pal.text, {
       ...orangeOpts,
-      glow: cell * (compact ? 0.35 : 0.65),
-      glowAlpha: compact ? 0.7 : 0.9,
+      glow: cell * 0.35,
       glowColor: [255, 85, 0],
     })),
     flash: make((x) => drawBlock(x, pad, cell, mix(pal.amber, WHITE, 0.65), {
-      glow: cell * (compact ? 0.25 : 0.4),
-      glowAlpha: compact ? 0.7 : 0.9,
+      glow: cell * 0.25,
       glowColor: WHITE,
     })),
   }
