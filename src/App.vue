@@ -35,7 +35,7 @@
           <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
           <p class="tagline" :class="{ visible: taglineVisible }">Full-stack Software Engineer</p>
         </div>
-        <a href="#about" class="about-btn" :class="{ visible: taglineVisible }" @click.prevent="scrollToSection('about')">
+        <a href="#about" class="about-btn" :class="{ visible: taglineVisible, pulsing: aboutPulsing }" @click.prevent="handleAboutClick">
           <span class="about-btn-label">About me</span>
 
           <span class="about-chevrons" aria-hidden="true">
@@ -73,6 +73,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import LuminesAnimation from './components/LuminesAnimation.vue'
 
 const taglineVisible = ref(false)
+const aboutPulsing = ref(false)
+let aboutPulseTimer = null
 
 // Reactive state tracking whether the user has scrolled down the page
 const isScrolled = ref(false)
@@ -97,6 +99,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', handleResize)
+  clearTimeout(aboutPulseTimer)
 })
 
 const toggleMenu = () => {
@@ -110,6 +113,18 @@ const closeMenu = () => {
 const handleNavClick = (id) => {
   closeMenu()
   scrollToSection(id)
+}
+
+const handleAboutClick = () => {
+  aboutPulsing.value = false
+  clearTimeout(aboutPulseTimer)
+  requestAnimationFrame(() => {
+    aboutPulsing.value = true
+  })
+  aboutPulseTimer = setTimeout(() => {
+    aboutPulsing.value = false
+  }, 2600)
+  scrollToSection('about')
 }
 
 const scrollToSection = (id) => {
@@ -485,6 +500,16 @@ const scrollToSection = (id) => {
     opacity: 1;
     color: var(--accent-amber);
     filter: drop-shadow(0 0 6px rgba(255, 106, 0, 0.85));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-btn.pulsing .about-chevron {
+    animation: chevron-illuminate 1.2s ease-in-out 2;
+  }
+
+  .about-btn.pulsing .about-chevron:nth-child(2) {
+    animation-delay: 120ms;
   }
 }
 
