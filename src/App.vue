@@ -21,9 +21,9 @@
         </button>
 
         <nav class="nav-links" :class="{ open: isMenuOpen }">
-          <a @click.prevent="handleNavClick('home')">Home</a>
-          <a @click.prevent="handleNavClick('game')">Lumines Demo</a>
-          <a @click.prevent="handleNavClick('about')">About Me</a>
+          <a :class="{ active: activeSection === 'home' }" :aria-current="activeSection === 'home' ? 'true' : undefined" @click.prevent="handleNavClick('home')">Home</a>
+          <a :class="{ active: activeSection === 'experience' }" :aria-current="activeSection === 'experience' ? 'true' : undefined" @click.prevent="handleNavClick('experience')">Experience</a>
+          <a :class="{ active: activeSection === 'about' }" :aria-current="activeSection === 'about' ? 'true' : undefined" @click.prevent="handleNavClick('about')">About Me</a>
         </nav>
       </div>
     </header>
@@ -35,8 +35,8 @@
           <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
           <p class="tagline" :class="{ visible: taglineVisible }">Full-stack Software Engineer</p>
         </div>
-        <a href="#about" class="about-btn" :class="{ visible: taglineVisible }" @click.prevent="scrollToSection('about')">
-          <span class="about-btn-label">About me</span>
+        <a href="#experience" class="about-btn" :class="{ visible: taglineVisible }" @click.prevent="scrollToSection('experience')">
+          <span class="about-btn-label">Experience</span>
 
           <span class="about-chevrons" aria-hidden="true">
             <svg
@@ -58,11 +58,12 @@
           </span>
         </a>
       </section>
+      <ExperienceSection />
       <section id="about" class="page-section">
-        <div style="height: 150vh;">
+        <div style="height: 100vh;">
           <h2>About Me</h2>
-          <p>Learn more about my background and experience.</p>
-        </div> 
+          <p>Placeholder for the next section after Experience.</p>
+        </div>
       </section>
     </main>
   </div>
@@ -71,6 +72,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import LuminesAnimation from './components/LuminesAnimation.vue'
+import ExperienceSection from './components/ExperienceSection.vue'
 
 const taglineVisible = ref(false)
 
@@ -78,9 +80,32 @@ const taglineVisible = ref(false)
 const isScrolled = ref(false)
 const isMenuOpen = ref(false)
 
+const SECTION_IDS = ['home', 'experience', 'about']
+const activeSection = ref('home')
+
+const updateActiveSection = () => {
+  // Snap to the last section when scrolled to the bottom of the page.
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+  if (atBottom) {
+    activeSection.value = SECTION_IDS[SECTION_IDS.length - 1]
+    return
+  }
+
+  const probeY = window.innerHeight * 0.3
+  for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
+    const el = document.getElementById(SECTION_IDS[i])
+    if (el && el.getBoundingClientRect().top <= probeY) {
+      activeSection.value = SECTION_IDS[i]
+      return
+    }
+  }
+  activeSection.value = SECTION_IDS[0]
+}
+
 const handleScroll = () => {
   // If the window is scrolled past 10 pixels, flip the state to true
   isScrolled.value = window.scrollY > 10
+  updateActiveSection()
 }
 
 const handleResize = () => {
@@ -90,8 +115,9 @@ const handleResize = () => {
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
-  window.addEventListener('resize', handleResize)
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('resize', handleResize, { passive: true })
+  handleScroll()
 })
 
 onUnmounted(() => {
@@ -136,7 +162,7 @@ const scrollToSection = (id) => {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Base Navbar State (Pinned to the viewport) */
@@ -250,6 +276,7 @@ const scrollToSection = (id) => {
 }
 
 .nav-links a {
+  position: relative;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 0.9rem;
@@ -260,8 +287,26 @@ const scrollToSection = (id) => {
   -webkit-user-select: none;
 }
 
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-amber), var(--accent-orange));
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
 .nav-links a:hover, .nav-links a.active {
   color: var(--text-primary);
+}
+
+.nav-links a.active::after {
+  transform: scaleX(1);
 }
 
 .btn-pill {
@@ -502,7 +547,7 @@ const scrollToSection = (id) => {
   animation-delay: 120ms;
 }
 
-@media (hover: none) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .about-btn.visible .about-chevron {
     animation: chevron-illuminate 1.8s ease-in-out infinite;
   }
@@ -511,7 +556,7 @@ const scrollToSection = (id) => {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .about-btn:hover .about-chevron,
   .about-btn:focus-visible .about-chevron {
-    animation: chevron-illuminate 1.2s ease-in-out infinite;
+    animation-duration: 1.2s;
   }
 }
 
