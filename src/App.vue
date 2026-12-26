@@ -342,23 +342,22 @@ const scrollToSection = (id) => {
 /* ✨ Ambient Background Glow System */
 .glow-orb {
   position: absolute;
-  width: 500px;
-  height: 500px;
+  width: 900px;
+  height: 900px;
   border-radius: 50%;
   pointer-events: none; /* Prevents selecting or blocking clicks */
-  filter: blur(130px);   /* Defuses the colors completely */
   opacity: 0.15;
   z-index: 0;
 }
 .glow-top-left {
-  top: -10%;
-  left: -10%;
-  background: var(--accent-blue);
+  top: -20%;
+  left: -20%;
+  background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
 }
 .glow-mid-right {
-  top: 40%;
-  right: -10%;
-  background: var(--accent-indigo);
+  top: 30%;
+  right: -20%;
+  background: radial-gradient(circle, var(--accent-indigo) 0%, transparent 70%);
 }
 
 .content-container {

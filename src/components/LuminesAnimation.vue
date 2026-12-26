@@ -55,6 +55,7 @@ let startMs = 0
 let lastFrameMs = 0
 let resizeObserver = null
 let currentCell = 0
+let currentDpr = 0
 
 function safeGet(store, key) {
   try { return store.getItem(key) } catch { return null }
@@ -64,12 +65,14 @@ function safeSet(store, key, value) {
 }
 
 // ---------- layout ----------
-function layout() {
+function layout(force = false) {
   const width = wrapRef.value?.clientWidth ?? 0
   if (!width) return
   const cell = clamp(Math.floor(width / (COLS + 1.5)), 8, 22)
-  if (cell === currentCell) return
+  const dpr = window.devicePixelRatio || 1
+  if (!force && cell === currentCell && dpr === currentDpr) return
   currentCell = cell
+  currentDpr = dpr
   const { boardTop } = renderer.resize(cell)
   // Let the headroom (where pieces fall from) overlap the space above the hero.
   canvasRef.value.style.marginTop = `-${boardTop}px`
@@ -77,6 +80,12 @@ function layout() {
   if (phase.value === 'running') skip()
   else if (debug) renderer.draw(debugT.value)
   else renderer.drawFinal()
+}
+
+// Rebuild canvas + offscreen sprites when a backgrounded mobile tab wakes back up,
+// in case the OS evicted or corrupted the GPU backing store.
+function handleRestore() {
+  if (document.visibilityState === 'visible') layout(true)
 }
 
 // ---------- playback ----------
@@ -144,8 +153,10 @@ onMounted(() => {
   newChoreography()
 
   layout()
-  resizeObserver = new ResizeObserver(layout)
+  resizeObserver = new ResizeObserver(() => layout())
   resizeObserver.observe(wrapRef.value)
+  document.addEventListener('visibilitychange', handleRestore)
+  window.addEventListener('pageshow', handleRestore)
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const alreadyPlayed = safeGet(sessionStorage, SESSION_KEY) === '1'
@@ -164,6 +175,8 @@ onMounted(() => {
 onUnmounted(() => {
   stopLoop()
   resizeObserver?.disconnect()
+  document.removeEventListener('visibilitychange', handleRestore)
+  window.removeEventListener('pageshow', handleRestore)
 })
 
 defineExpose({ replay, skip })
