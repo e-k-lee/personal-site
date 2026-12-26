@@ -35,7 +35,7 @@
           <LuminesAnimation text="eric lee" @start="taglineVisible = false" @done="taglineVisible = true" />
           <p class="tagline" :class="{ visible: taglineVisible }">Full-stack Software Engineer</p>
         </div>
-        <a href="#about" class="about-btn" :class="{ visible: taglineVisible, pulsing: aboutPulsing }" @click.prevent="handleAboutClick">
+        <a href="#about" class="about-btn" :class="{ visible: taglineVisible }" @click.prevent="scrollToSection('about')">
           <span class="about-btn-label">About me</span>
 
           <span class="about-chevrons" aria-hidden="true">
@@ -73,8 +73,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import LuminesAnimation from './components/LuminesAnimation.vue'
 
 const taglineVisible = ref(false)
-const aboutPulsing = ref(false)
-let aboutPulseTimer = null
 
 // Reactive state tracking whether the user has scrolled down the page
 const isScrolled = ref(false)
@@ -99,7 +97,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', handleResize)
-  clearTimeout(aboutPulseTimer)
 })
 
 const toggleMenu = () => {
@@ -113,18 +110,6 @@ const closeMenu = () => {
 const handleNavClick = (id) => {
   closeMenu()
   scrollToSection(id)
-}
-
-const handleAboutClick = () => {
-  aboutPulsing.value = false
-  clearTimeout(aboutPulseTimer)
-  requestAnimationFrame(() => {
-    aboutPulsing.value = true
-  })
-  aboutPulseTimer = setTimeout(() => {
-    aboutPulsing.value = false
-  }, 2600)
-  scrollToSection('about')
 }
 
 const scrollToSection = (id) => {
@@ -503,13 +488,13 @@ const scrollToSection = (id) => {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .about-btn.pulsing .about-chevron {
-    animation: chevron-illuminate 1.2s ease-in-out 2;
-  }
+.about-chevron:nth-child(2) {
+  animation-delay: 120ms;
+}
 
-  .about-btn.pulsing .about-chevron:nth-child(2) {
-    animation-delay: 120ms;
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .about-btn.visible .about-chevron {
+    animation: chevron-illuminate 1.8s ease-in-out infinite;
   }
 }
 
@@ -517,11 +502,6 @@ const scrollToSection = (id) => {
   .about-btn:hover .about-chevron,
   .about-btn:focus-visible .about-chevron {
     animation: chevron-illuminate 1.2s ease-in-out infinite;
-  }
-
-  .about-btn:hover .about-chevron:nth-child(2),
-  .about-btn:focus-visible .about-chevron:nth-child(2) {
-    animation-delay: 120ms;
   }
 }
 
