@@ -370,7 +370,12 @@ const scrollToSection = (id) => {
 
 @media (max-width: 768px) {
   .content-container {
-    padding: 0 0.75rem 4rem;
+    padding: 0 1.25rem 4rem;
+  }
+
+  .hero-center {
+    width: calc(100% + 1rem);
+    margin-inline: -0.5rem;
   }
 }
 
