@@ -386,7 +386,7 @@ const scrollToSection = (id) => {
 
 /* ✨ Ambient Background Glow System */
 .glow-orb {
-  position: absolute;
+  position: fixed;
   width: 900px;
   height: 900px;
   border-radius: 50%;
@@ -395,13 +395,13 @@ const scrollToSection = (id) => {
   z-index: 0;
 }
 .glow-top-left {
-  top: -20%;
-  left: -20%;
+  top: -300px;
+  left: -250px;
   background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
 }
 .glow-mid-right {
-  top: 30%;
-  right: -20%;
+  top: 25vh;
+  right: -250px;
   background: radial-gradient(circle, var(--accent-indigo) 0%, transparent 70%);
 }
 
