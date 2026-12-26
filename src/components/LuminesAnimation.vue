@@ -207,7 +207,7 @@ defineExpose({ replay, skip })
   display: flex;
   gap: 0.75rem;
   /* Sits inside the 2 empty bottom rows of the board without clipping on mobile */
-  margin-top: clamp(-2.25rem, -3.5vw, -0.5rem);
+  margin-top: clamp(-1.25rem, -3.5vw, -0.5rem);
   opacity: 0;
   transform: translateY(6px);
   pointer-events: none;

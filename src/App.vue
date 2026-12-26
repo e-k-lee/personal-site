@@ -400,7 +400,7 @@ const scrollToSection = (id) => {
   font-size: clamp(1rem, 2.5vw, 1.35rem);
   font-weight: 500;
   letter-spacing: -0.01em;
-  margin: 3rem 0 0;
+  margin: 4rem 0 0;
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.6s ease, transform 0.6s ease;
