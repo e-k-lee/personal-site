@@ -87,7 +87,7 @@ function drawMarkedOverlay(ctx, o, s) {
 }
 
 function buildSprites(cell, dpr, pal) {
-  const pad = Math.ceil(cell * 0.6) // room for glow
+  const pad = Math.ceil(cell * 0.7) // room for glow
   const size = cell + pad * 2
   const make = (draw) => {
     const c = document.createElement('canvas')
@@ -109,8 +109,9 @@ function buildSprites(cell, dpr, pal) {
     marked: make((x) => drawMarkedOverlay(x, pad, cell)),
     locked: make((x) => drawBlock(x, pad, cell, pal.text, {
       ...orangeOpts,
-      glow: cell * 0.35,
-      glowColor: [255, 85, 0],
+      glow: cell * 0.55,
+      glowAlpha: 0.9,
+      glowColor: [255, 95, 0],
     })),
     flash: make((x) => drawBlock(x, pad, cell, mix(pal.amber, WHITE, 0.65), {
       glow: cell * 0.25,
