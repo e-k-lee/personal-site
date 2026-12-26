@@ -3,7 +3,7 @@ import {
   SIXTEENTH, DROP_START, G, SPAWN_Y, SWEEP_START, SWEEP_DUR,
 } from './timeline.js'
 
-const PIECE_COLS = COLS / 2 // 18
+const PIECE_COLS = COLS / 2 // 16
 const PIECE_ROWS = ROWS / 2 // 5
 
 // Small seeded PRNG so each run is reproducible from its seed.

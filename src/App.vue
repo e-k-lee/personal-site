@@ -368,6 +368,12 @@ const scrollToSection = (id) => {
   padding: 0 2rem 4rem;
 }
 
+@media (max-width: 768px) {
+  .content-container {
+    padding: 0 0.75rem 4rem;
+  }
+}
+
 .hero-section {
   min-height: 100vh;
   min-height: 100svh;

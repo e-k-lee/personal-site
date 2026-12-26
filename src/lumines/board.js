@@ -1,6 +1,6 @@
 import { GLYPHS, LETTER_GAP, WORD_GAP } from './glyphs.js'
 
-export const COLS = 36, ROWS = 10
+export const COLS = 32, ROWS = 10
 export const BG = 0, TEXT = 1
 const TEXT_TOP = 1 // board row where glyph row 0 sits
 
